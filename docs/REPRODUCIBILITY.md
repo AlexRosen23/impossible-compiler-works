@@ -43,8 +43,8 @@ State hashes alone are not treated as verification.
 
 ```bash
 scripts/setup                 # deps + pinned TLC (checksum-verified)
-scripts/test                  # typecheck + 110 unit/integration tests
-scripts/test --e2e            # + 15 Playwright browser tests (needs a free 5722/5723)
+scripts/test                  # typecheck, lint, 274 unit/integration tests (both wings + bridge), receipts
+scripts/test --e2e            # + 27 Playwright browser tests (needs free 5726/5727)
 scripts/test --tlc            # + TLC corpus (writes evidence/tlc-crosscheck.md)
 scripts/demo                  # headless vertical slice → evidence/demo/
 scripts/reproduce             # re-verify every receipt under evidence/ (fails on tampering)

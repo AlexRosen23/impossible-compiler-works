@@ -31,4 +31,4 @@ what happened (a crash, a hang, a wrong verdict, or access to something that sho
 
 - The server is designed for one person on their own machine, bound to `127.0.0.1`. It has no authentication by
   design; any local program can call it (see the residual risks in docs/SECURITY.md).
-- Nothing is deployed publicly; there is no hosted instance to test against.
+- There is no hosted server to test against. The public demo on GitHub Pages is a static build that runs in your browser.

@@ -68,7 +68,8 @@ count as "taken" or "enabled" (it is not a `⟨A⟩_vars` step), matching TLA+.
 
 A reachable state with **no enabled action** is a **deadlock** unless it satisfies one of the
 model's `terminal` predicates, in which case it is an **intended terminal state**. Deadlock
-freedom is always checked and reported as the property `DeadlockFreedom`.
+freedom is always checked and reported as the property `DeadlockFreedom`. A state whose only
+steps would leave a declared domain is not a deadlock (the action is enabled); `TypeOK` reports it.
 
 ## 6. Properties
 

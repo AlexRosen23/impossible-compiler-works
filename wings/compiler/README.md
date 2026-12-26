@@ -3,10 +3,6 @@
 > **Part of [THE IMPOSSIBLE COMPILER WORKS](../../README.md).** This folder is the former PAPER TIGER COMPILER WORKS,
 > merged with its history on 2026-11-13. Run everything from the repository root: `scripts/setup`, `scripts/dev`
 > (the IDE is at http://127.0.0.1:5720/compiler/, its API at 127.0.0.1:5721/engine/compiler) and `scripts/test`.
-> Commands below that mention `npm run dev`, `npm run e2e` or ports 5580/5581/5590 describe the standalone app
-> before the merge; the root `package.json` keeps `npm run folio`, `fuzz`, `bench`, `compiler:receipt` and
-> `compiler:reproduce`.
-
 
 *A language laboratory where programs become living diagrams.*
 
@@ -41,31 +37,30 @@ source → tokens → AST → typed AST → register IR → optimized IR → ver
 ## Quick start
 
 Node 24 or later. No native add-ons: SQLite is `node:sqlite`, and TypeScript runs through Node's type stripping.
+From the repository root:
 
 ```bash
-npm install
+scripts/setup
+scripts/dev
 ```
 
-```bash
-npm start
-```
-
-Then open http://127.0.0.1:5580. `npm start` builds the IDE and serves it with the API from one loopback
-process. For development with hot reload, run `npm run server` (API on 127.0.0.1:5580) and `npm run web`
-(IDE on 127.0.0.1:5581) in two terminals.
+Then open http://127.0.0.1:5720/compiler/ (API at 127.0.0.1:5721/engine/compiler). `scripts/start.sh` is the
+production-style start on the same ports.
 
 ## Commands
 
+Run from the repository root.
+
 | command | what it does |
 |---|---|
-| `npm test` | 126 unit, differential, fuzz, optimizer, bytecode, debugger, receipt, regression, security and API tests (Vitest) |
-| `npm run e2e` | 10 Playwright tests against the production build, covering the six required demonstrations; saves screenshots to `evidence/screenshots/` |
-| `npm run fuzz -- 2000` | differential fuzz campaign (reference vs VM, optimizations off and on); writes `evidence/fuzz-summary.json` |
-| `npm run bench` | interleaved VM benchmark, optimizations off vs on; writes `evidence/benchmarks.json` |
-| `npm run receipt -- examples/02-rainfall-ledger.folio` | writes a receipt and bytecode artifact to `evidence/receipts/` |
-| `npm run reproduce -- <receipt.json> [bytecode.json]` | recompiles and re-runs in a fresh process; exit code 1 on any mismatch |
+| `npm run test:compiler` | 126 unit, differential, fuzz, optimizer, bytecode, debugger, receipt, regression, security and API tests (Vitest) |
+| `scripts/test --e2e` | the whole gate plus Playwright; 10 of its tests are this wing's IDE suite |
+| `npm run fuzz -- 2000` | differential fuzz campaign (reference vs VM, optimizations off and on); writes `wings/compiler/evidence/fuzz-summary.json` |
+| `npm run bench` | interleaved VM benchmark, optimizations off vs on; writes `wings/compiler/evidence/benchmarks.json` |
+| `npm run compiler:receipt -- wings/compiler/examples/02-rainfall-ledger.folio` | writes a receipt and bytecode artifact under `wings/compiler/evidence/receipts/` |
+| `npm run compiler:reproduce -- <receipt.json> [bytecode.json]` | recompiles and re-runs in a fresh process; exit code 1 on any mismatch |
 | `npm run folio -- <file.folio> --opt --ir --bc` | command-line compiler: stage table, IR, disassembly, VM vs reference |
-| `npm run check` | typecheck, lint, tests, build |
+| `scripts/test` | typecheck, lint, all unit suites, receipts |
 
 ## A FOLIO program
 
@@ -109,5 +104,6 @@ lists the controls, the red-team findings and the residual risks. To report a vu
 
 ## Status
 
-v0.2, loopback only. Nothing is deployed: it runs on your own machine. The name FOLIO is used descriptively; no
+v0.2. The full app is loopback only and runs on your own machine; a static demo is at
+<https://alexrosen23.github.io/impossible-compiler-works/compiler/>. The name FOLIO is used descriptively; no
 exclusivity is claimed. MIT licensed ([LICENSE](LICENSE)).

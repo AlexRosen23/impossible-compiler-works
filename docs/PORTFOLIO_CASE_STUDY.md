@@ -34,7 +34,7 @@ what that answer is worth.
   enabled each step and where a stale read happened, with table and keyboard equivalents for
   everything.
 
-**Numbers.** 35 executable models in 17 scenarios; 110 unit/integration tests and 15 browser
+**Numbers.** 35 executable models in 17 scenarios; 137 unit/integration tests and 15 browser
 tests (including all six acceptance journeys, axe accessibility, mobile and XSS); 160,000
 states and 608,000 transitions explored in under a second on an M5 Pro laptop.
 

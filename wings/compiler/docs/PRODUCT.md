@@ -31,4 +31,4 @@ total playground for language implementation, not a competitor to general-purpos
 
 ## What it is not
 Not an LLM product: no model checks or explains anything. Not a CAD tool, and not an agent orchestrator (see
-[EXISTING_WORK_AUDIT](EXISTING_WORK_AUDIT.md)). Not deployed: it runs on 127.0.0.1.
+[EXISTING_WORK_AUDIT](EXISTING_WORK_AUDIT.md)). The full app runs on 127.0.0.1; a static build of the IDE is on GitHub Pages.

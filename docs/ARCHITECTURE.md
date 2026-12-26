@@ -71,7 +71,7 @@ Read-only Constellation contract: `GET /health`, `/capabilities`, `/runs`, `/run
 
 ## Web
 
-React 18 + Vite 6, CodeMirror 6 (WML stream language + server-side linting through
+React 19 + Vite 8, CodeMirror 6 (WML stream language + server-side linting through
 `/api/compile`), a canvas graph renderer (`components/Graph.tsx`) with breadth-first-layer,
 shortest-witness and condensed-SCC layouts, progressive reveal by logical step, pan/zoom,
 hit-testing and keyboard navigation. All verdicts, colours and paths come from the run result;
@@ -80,5 +80,4 @@ window" annotation, derived from real trace steps and the server's per-action re
 
 ## Ports
 
-5720 UI, 5721 API, 5722–5729 test helpers (assigned by the integration session to avoid
-clashes with tonight's other builds).
+5720 UI, 5721 API, 5726–5729 tests (Playwright uses 5726/5727).

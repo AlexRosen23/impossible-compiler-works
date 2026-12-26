@@ -17,7 +17,7 @@
 | `INCOMPLETE` | no violation among the states explored before a cap. Says nothing about the rest. |
 | `UNSUPPORTED` | the property form is not supported (the compiler refuses such properties, so this does not occur for compiled models). |
 | `NOT_RUN` | the run did not reach the property (e.g. TLC unavailable for a TLC column). |
-| `ERROR` | evaluation failed (overflow, modulo by zero) or, for liveness, the model is ill-defined. |
+| `ERROR` | the property could not be evaluated in some reachable state (overflow, modulo by zero) and no violation was found elsewhere, or, for liveness, the model is ill-defined. |
 
 Run verdicts: `VIOLATION_FOUND`, `NO_VIOLATION_IN_BOUNDED_MODEL`, `INCOMPLETE`, `ERROR`.
 "Safe" is never used as a verdict.

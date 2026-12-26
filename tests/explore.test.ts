@@ -90,6 +90,40 @@ test('evaluation errors are surfaced, not swallowed', () => {
   assert.match(result.evalFailures[0].message, /modulo/);
 });
 
+test('a state whose only step leaves the domain is not a deadlock', () => {
+  const { result } = run('model m\nvar x : 0..1 = 0\nprocess P { action inc { x := x + 1 } }');
+  assert.equal(prop(result, 'TypeOK').status, 'VIOLATED');
+  assert.equal(prop(result, 'DeadlockFreedom').status, 'VERIFIED_BOUNDED'); // P.inc is enabled in both states
+  assert.equal(result.stats.deadlocks, 0);
+  // the same with a terminal predicate: a state with an enabled action has not terminated
+  const t = run('model m\nvar x : 0..1 = 0\nprocess P { action inc { x := x + 1 } }\nterminal x = 1').result;
+  assert.equal(t.stats.terminals, 0);
+});
+
+test('a property that could not be evaluated somewhere is ERROR, never verified', () => {
+  const inv = run('model m\nvar x : 0..1 = 0\nprocess P { action flip { x := 1 - x } }\ninvariant Odd: 5 % x = 0').result;
+  assert.equal(prop(inv, 'Odd').status, 'ERROR');
+  assert.match(prop(inv, 'Odd').note, /modulo/);
+  assert.equal(prop(inv, 'DeadlockFreedom').status, 'VERIFIED_BOUNDED'); // not affected
+
+  const guard = run('model m\nvar x : 0..1 = 0\nprocess P { action a when 1 % x = 0 { x := 0 } }').result;
+  assert.equal(prop(guard, 'DeadlockFreedom').status, 'ERROR'); // unknown whether P.a is enabled
+  assert.equal(guard.stats.deadlocks, 0);
+
+  const term = run('model m\nvar x : 0..1 = 0\nprocess P { action a when x = 1 { x := 0 } }\nterminal 1 % x = 0').result;
+  assert.equal(prop(term, 'DeadlockFreedom').status, 'ERROR');
+
+  const effect = run('model m\nvar x : 0..1 = 0\nprocess P { action a { x := 1 % x } }').result;
+  assert.equal(prop(effect, 'TypeOK').status, 'ERROR'); // the written value is unknown
+  assert.equal(prop(effect, 'DeadlockFreedom').status, 'VERIFIED_BOUNDED');
+});
+
+test('a real violation still wins over an evaluation error elsewhere', () => {
+  const { result } = run('model m\nvar x : 0..2 = 2\nprocess P { action dec when x > 0 { x := x - 1 } }\nterminal x = 0\ninvariant I: 3 % x = 0');
+  assert.equal(prop(result, 'I').status, 'VIOLATED'); // 3 % 2 = 1 at x = 2; x = 0 cannot be evaluated
+  assert.equal(result.verdict, 'ERROR');
+});
+
 test('canonical state keys are exact and order-stable; digests do not depend on object key order', () => {
   assert.equal(stateKey(Int32Array.from([1, 0, 2])), '1,0,2');
   assert.notEqual(stateKey(Int32Array.from([1, 10])), stateKey(Int32Array.from([11, 0])));

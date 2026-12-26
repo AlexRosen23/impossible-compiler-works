@@ -1,6 +1,6 @@
 // Runs exploration + property analysis and produces a serialisable, typed result.
 import type { CompiledModel } from '../model/ir.ts';
-import { explore, pathTo, ENGINE_NAME, ENGINE_VERSION, type Bounds, type Exploration, type ExploreOptions } from './explore.ts';
+import { explore, pathTo, ENGINE_NAME, ENGINE_VERSION, type Bounds, type EvalFailure, type Exploration, type ExploreOptions } from './explore.ts';
 import { checkLiveness, graphSccs, type LivenessResult } from './liveness.ts';
 import { renderState, stateDigest, type Value } from './state.ts';
 import { sha256Hex } from '../hash.ts';
@@ -118,10 +118,16 @@ export function check(model: CompiledModel, opts: CheckOptions = {}): { result: 
   const ex = explore(model, opts);
   const props: PropertyResult[] = [];
   const witnessIds = new Set<number>();
+  // A property with a state where it could not be evaluated has no verdict, unless a violation was found elsewhere.
+  const failed = (hit: (f: EvalFailure) => boolean): string | null => {
+    const all = ex.evalFailures.filter(hit);
+    return all.length ? `Could not be evaluated in ${all.length} case(s), so no verdict is given; first: ${all[0].where} in state ${all[0].state}: ${all[0].message}.` : null;
+  };
 
   // invariants
   model.invariants.forEach((inv, k) => {
     const v = ex.invariantViolations[k];
+    const error = failed((f) => f.invariant === k);
     if (v.length) {
       // BFS discovery order: the first violating state has minimal depth.
       const tr = shortestTrace(ex, v[0], 'invariant', inv.name);
@@ -130,6 +136,8 @@ export function check(model: CompiledModel, opts: CheckOptions = {}): { result: 
         name: inv.name, kind: 'invariant', text: inv.text, status: 'VIOLATED', violatingStates: v.length, trace: tr, checkedBy: 'internal',
         note: `Violated in ${v.length}${v.length >= 5000 ? '+' : ''} reachable state(s); shortest witness has ${tr.length} step(s) (breadth-first search).`,
       });
+    } else if (error) {
+      props.push({ name: inv.name, kind: 'invariant', text: inv.text, status: 'ERROR', violatingStates: 0, checkedBy: 'internal', note: error });
     } else if (ex.complete) {
       props.push({
         name: inv.name, kind: 'invariant', text: inv.text, status: 'VERIFIED_BOUNDED', violatingStates: 0, checkedBy: 'internal',
@@ -144,6 +152,7 @@ export function check(model: CompiledModel, opts: CheckOptions = {}): { result: 
   });
 
   // deadlock freedom (always checked)
+  const deadlockError = failed((f) => f.part === 'guard' || f.part === 'terminal');
   if (ex.deadlocks.length) {
     const tr = shortestTrace(ex, ex.deadlocks[0], 'deadlock', 'DeadlockFreedom');
     tr.steps.forEach((s) => witnessIds.add(s.stateId));
@@ -155,12 +164,13 @@ export function check(model: CompiledModel, opts: CheckOptions = {}): { result: 
   } else {
     props.push({
       name: 'DeadlockFreedom', kind: 'deadlock-freedom', text: model.terminal ? `no stuck state except intended terminal states (${model.terminalText})` : 'no reachable state without enabled actions',
-      status: ex.complete ? 'VERIFIED_BOUNDED' : 'INCOMPLETE', violatingStates: 0, checkedBy: 'internal',
-      note: ex.complete ? `No deadlock in the complete reachable graph (${ex.terminals.length} intended terminal state(s)).` : 'No deadlock among expanded states; frontier states were never expanded, so this is not a verdict.',
+      status: deadlockError ? 'ERROR' : ex.complete ? 'VERIFIED_BOUNDED' : 'INCOMPLETE', violatingStates: 0, checkedBy: 'internal',
+      note: deadlockError ?? (ex.complete ? `No deadlock in the complete reachable graph (${ex.terminals.length} intended terminal state(s)).` : 'No deadlock among expanded states; frontier states were never expanded, so this is not a verdict.'),
     });
   }
 
   // domain (type) safety: assignments must stay inside declared domains
+  const domainError = failed((f) => f.part === 'effect');
   if (ex.domainViolations.length) {
     const dv = ex.domainViolations[0];
     // BFS order of `from` + action order => first recorded is a shortest one
@@ -185,8 +195,8 @@ export function check(model: CompiledModel, opts: CheckOptions = {}): { result: 
   } else {
     props.push({
       name: 'TypeOK', kind: 'domain', text: 'every variable stays inside its declared domain',
-      status: ex.complete ? 'VERIFIED_BOUNDED' : 'INCOMPLETE', violatingStates: 0, checkedBy: 'internal',
-      note: ex.complete ? 'No assignment leaves its declared domain in the reachable graph.' : 'No domain violation seen before the cap.',
+      status: domainError ? 'ERROR' : ex.complete ? 'VERIFIED_BOUNDED' : 'INCOMPLETE', violatingStates: 0, checkedBy: 'internal',
+      note: domainError ?? (ex.complete ? 'No assignment leaves its declared domain in the reachable graph.' : 'No domain violation seen before the cap.'),
     });
   }
 

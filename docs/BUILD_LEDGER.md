@@ -68,7 +68,7 @@ not work), `NOT_BUILT`, `OWNER_ACTION` (needs the owner). Last updated 2026-11-1
 |---|---|---|
 | host JDK for TLC without Docker | OWNER_ACTION | TLC currently runs in the already-installed keycloak JVM image; installing a JDK is the owner's call (same open question as VoxelMint) |
 | GitHub Actions | OWNER_ACTION | `.github/workflows/ci.yml` is in the repo; Actions are disabled on the repo and stay off until the owner approves |
-| merge PRs / deploy / make public | OWNER_ACTION | nothing merged, deployed or published |
+| merge PRs / deploy / make public | OWNER_ACTION | each needs the owner's OK; so far PRs #1–#14 are merged, the repo is public and the static demo is on GitHub Pages |
 | preview-pane dev server | PARTIAL | the app's own launch config could not be started through the desktop preview tool (per-folder server limit used by other chats); verified by running `scripts/dev` and opening the pane by URL |
 | symbolic engine, POR, symmetry | NOT_BUILT | out of scope; the docs never claim them |
 | Alloy | NOT_BUILT | optional in the brief; no case where it adds value yet |
@@ -85,5 +85,5 @@ not work), `NOT_BUILT`, `OWNER_ACTION` (needs the owner). Last updated 2026-11-1
 | TLC cross-check in the merged app (Docker) | TESTED | `evidence/tlc-crosscheck.md` 150/150 |
 | red-team fixes R1–R7 | TESTED | `docs/SECURITY.md` "Public-release red team" |
 | MIT licence for the whole repo, third-party notices, SECURITY.md | TESTED (docs) | `LICENSE`, `THIRD_PARTY_NOTICES.md`, `SECURITY.md` |
-| security contact in SECURITY.md | OWNER_ACTION | placeholder; the owner adds a contact before the visibility flip |
-| make the repository public | OWNER_ACTION | the integration session reviews and flips visibility; never done by a build session |
+| security contact in SECURITY.md | TESTED (docs) | `SECURITY.md`: private vulnerability reporting and an email contact (#4, #5) |
+| make the repository public | TESTED (docs) | done: the repository is public (checked 2026-12-26) |

@@ -11,8 +11,8 @@ checker work, step by step, with evidence they can re-run. *Formerly Paper Tiger
 can see or use updates this file in the same PR (see "Keeping this file true").
 
 - **Repo:** AlexRosen23/impossible-compiler-works (public)
-- **Status:** v0.2.0, runs on your own machine (loopback only); nothing is deployed · **`main`:** `01d5928` (2026-11-15)
-- **Last updated:** 2026-11-15, written from the code, README, docs and tests.
+- **Status:** v0.2.0, the full app runs on your own machine (loopback only); a static demo is on GitHub Pages · Last checked 2026-12-26 against `04123df`
+- **Last updated:** 2026-12-26, written from the code, README, docs and tests.
 
 **Status words** (a feature with no status word is live):
 | Word | Means |
@@ -32,9 +32,9 @@ can see or use updates this file in the same PR (see "Keeping this file true").
 | Code size (TypeScript lines, counted 2026-11-15) | Witness core and server 4,510 · Witness UI 2,019 · Compiler core 4,457 · Compiler server 493 · Compiler UI 1,492 · bridge 323 |
 | Witness models | 35 `.witness` files in 17 teaching scenarios |
 | FOLIO programs | 13 examples + 1 fault-lab seed + 14 failure cases |
-| Tests (per README) | Witness 112 · Compiler 126 · bridge 11 · browser journeys 27 |
+| Tests | Witness 137 · Compiler 126 · bridge 11 · browser journeys 27 |
 | Evidence | 150/150 TLC comparisons agree over 34 models · 4,000 fuzz programs, 0 divergences · every optimizer pass order of 14 seeds checked |
-| PRs merged | 6 (history of both original apps was merged into this repo on 2026-11-13) |
+| PRs merged | 14 (history of both original apps was merged into this repo on 2026-11-13) |
 | Accounts, cloud, keys | none |
 
 ## Contents
@@ -63,7 +63,7 @@ can see or use updates this file in the same PR (see "Keeping this file true").
 scripts/setup     # npm ci + pinned TLC v1.7.4 jar (HTTPS, SHA-256 checked); WITNESS_SKIP_TLC=1 skips the jar
 scripts/doctor    # what this machine can do: Node, deps, TLC, whether ports 5720/5721 are free
 scripts/dev       # API on 127.0.0.1:5721 + Vite UI on 127.0.0.1:5720 (hot reload)
-scripts/start.sh  # production-style: build the UI once, serve UI + API from one proxy
+scripts/start.sh  # production-style: build the UI if missing or older than its sources, serve UI + API
 scripts/test      # gate (see section 7); flags --e2e, --tlc, --fuzz
 scripts/reproduce # re-check every shipped receipt of both wings
 scripts/demo      # headless demo of the Witness slice (broken model, witness, fix, receipt, tamper)
@@ -114,7 +114,7 @@ worker threads (heap and wall-clock limits; terminate = cancel)
 | `wings/compiler/examples` | 13 FOLIO programs, the fault-lab seed, 14 failure programs, 4 fixture datasets |
 | `bridge/` | the cross-feature (`pass-orders.ts`) and its tests |
 | `evidence/`, `wings/compiler/evidence/` | receipts, TLC corpus, benchmarks, screenshots, fuzz summary |
-| `docs/`, `wings/compiler/docs/` | 18 Witness docs and 15 Compiler docs (specs, limits, security, build ledgers) |
+| `docs/`, `wings/compiler/docs/` | 18 Witness docs and 18 Compiler docs (specs, limits, security, build ledgers) |
 
 Design choices on record: TypeScript throughout with no build step for servers (Node type stripping, so erasable
 syntax only); the replay evaluator and the reference interpreter are kept independent of the engines they check.
@@ -271,16 +271,15 @@ source -> tokens -> AST -> typed AST -> register IR -> optimized IR -> verified 
 
 ## 7. Tests and evidence
 
-Counted from source on 2026-11-15, not run. The README states the suite sizes below; the per-file `test(` counts in
-source are lower because some tests are generated in loops.
+Test cases were counted on 2026-12-26 by collecting them without running them (including those generated in loops).
 
 | Suite | Command | Size |
 | --- | --- | --- |
 | Gate | `scripts/test` | typecheck (3 projects), ESLint (Compiler wing), all suites below, then `scripts/reproduce` |
-| Witness wing | `npm run test:witness` | 112 (README); test files: explore, parser, examples, mutation, receipt, replay, liveness, tla, server, browser-core, legacy-receipts |
-| Compiler wing | `npm run test:compiler` | 126 (README); files: frontend, differential, optimizer, backend, regressions, security, server, static, docs |
-| Bridge | `npm run test:bridge` | 11 (README): `pass-orders`, `combined-server` |
-| Browser journeys | `scripts/test --e2e` | 27 (README): 15 Witness journeys, 10 Compiler tests, 2 combined-shell tests; Playwright on 5726/5727 |
+| Witness wing | `npm run test:witness` | 137; test files: explore, parser, examples, mutation, receipt, replay, liveness, tla, server, browser-core, legacy-receipts, start-script, units |
+| Compiler wing | `npm run test:compiler` | 126; files: frontend, differential, optimizer, backend, regressions, security, server, static, docs |
+| Bridge | `npm run test:bridge` | 11: `pass-orders`, `combined-server` |
+| Browser journeys | `scripts/test --e2e` | 27: 15 Witness journeys, 10 Compiler tests, 2 combined-shell tests; Playwright on 5726/5727 |
 | Live TLC corpus | `scripts/test --tlc` | the whole Witness corpus against TLC |
 | Fuzz | `scripts/test --fuzz` | 2,000 differential programs |
 
@@ -313,6 +312,9 @@ source are lower because some tests are generated in loops.
 
 | Date | PR | Change |
 | --- | --- | --- |
+| 2026-12-21 | #14 | `scripts/start.sh` rebuilds the UI when its sources are newer than the build |
+| 2026-12-02 | #13 | npm advisories patched |
+| 2026-11-19 | #9 to #12 | low-level fixes, tests for untested modules, clearer README |
 | 2026-11-16 | #8 | static demo hosted on GitHub Pages (`gh-pages` branch, no Actions); `npm run build:demo` and the publish steps in the README |
 | 2026-11-15 | #6 | static browser demo (`VITE_DEMO=1`): Compiler wing offline, Witness wing in a Web Worker; pure SHA-256 shared by both wings |
 | 2026-11-13 | #5 | SECURITY.md: maintainer email as a reporting contact |

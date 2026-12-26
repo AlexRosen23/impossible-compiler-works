@@ -37,7 +37,7 @@ claims backed by differential testing and cross-checks (for example, against the
 You need Node 24 or newer. Docker or Java is optional (only for the TLC cross-check).
 
 ```bash
-git clone <this repository> && cd impossible-witness
+git clone <this repository> && cd impossible-compiler-works
 scripts/setup      # npm ci, plus the pinned TLC v1.7.4 jar (HTTPS, SHA-256 checked; skip with WITNESS_SKIP_TLC=1)
 scripts/dev        # API on 127.0.0.1:5721, UI on http://127.0.0.1:5720
 ```
@@ -100,7 +100,7 @@ Pages republishes within a minute or two. Check both URLs above and the browser 
 ## Tests
 
 ```bash
-scripts/test           # typecheck, lint, Witness (112), Compiler (126) and bridge (11) tests, all receipts
+scripts/test           # typecheck, lint, Witness (137), Compiler (126) and bridge (11) tests, all receipts
 scripts/test --e2e     # + Playwright journeys for both wings (27), on 127.0.0.1:5726/5727
 scripts/test --tlc     # + the live TLC corpus (Docker or Java)
 scripts/test --fuzz    # + 2,000 differential fuzz programs

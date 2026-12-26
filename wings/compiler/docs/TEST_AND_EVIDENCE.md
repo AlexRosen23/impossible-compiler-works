@@ -61,7 +61,7 @@ capability.
 | debugger (3) | instruction step, breakpoint, step in, step over, breakable lines; replay proof equal at 8 step positions and final state unchanged after rewind; bounded checkpoints on a 20,000-iteration loop |
 | receipts (2) | a receipt reproduces from scratch including the oracle; edited fields, source, fixtures or bytecode artifact are detected |
 
-### `tests/server.test.ts` (7 tests)
+### `tests/server.test.ts` (15 tests; the table lists the first 7, the network-side ones are described below)
 
 In-process server on an ephemeral port with an in-memory database.
 

@@ -13,3 +13,7 @@
 .icw-shell__wings a[aria-current='page'] { color: var(--icw-bg); background: var(--icw-accent); }
 .icw-shell__formerly { margin-left: auto; color: var(--icw-dim); }
 @media (max-width: 720px) { .icw-shell__tagline { display: none; } .icw-shell__formerly { margin-left: 0; flex-basis: 100%; } }
+.icw-shell--site { --icw-bg: #ffb9a0; --icw-fg: #34163a; --icw-dim: #34163a; --icw-accent: #34163a; border-bottom: 0; align-items: center; min-height: 44px; font-size: 14px; letter-spacing: 0; }
+.icw-shell--site .icw-shell__name { color: inherit; text-decoration: none; font-weight: 800; letter-spacing: -0.01em; font-size: 16px; }
+.icw-shell--site .icw-shell__kit { margin-left: auto; color: #fff4e4; background: #34163a; padding: 5px 12px; font-weight: 700; text-decoration: none; }
+.icw-shell--site .icw-shell__kit:hover { background: #0b4f50; }

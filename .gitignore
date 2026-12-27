@@ -36,3 +36,6 @@ coverage/
 
 # local CLI output
 out/
+
+# hosted site: built files for the Cloudflare upload
+.cloudflare/

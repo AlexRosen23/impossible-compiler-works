@@ -1,0 +1,1 @@
+{ "extends": "../web/tsconfig.json", "include": [".", "../bridge/abstraction.ts", "../web/src/vite-env.d.ts"], "exclude": ["tests"] }

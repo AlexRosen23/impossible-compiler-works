@@ -70,7 +70,7 @@ code, .mono { font-family: var(--mono); font-size: 12.5px; }
 .hero h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 4vw, 52px); line-height: 1.08; margin: 0 0 12px; letter-spacing: .01em; }
 .hero h1 em { color: var(--gold); font-style: italic; }
 .hero p { color: var(--porcelain-dim); max-width: 60ch; font-size: 15.5px; }
-.hero-art { aspect-ratio: 16 / 10; border-radius: 16px; border: 1px solid var(--line); background: var(--void-2); overflow: hidden; }
+.hero-art { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 16px; border: 1px solid var(--line); background: var(--void-2); overflow: hidden; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .chip { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--ink); color: var(--porcelain-dim); border: 1px solid var(--line); }
 .chip.on { border-color: var(--gold); color: var(--gold); }

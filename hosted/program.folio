@@ -1,0 +1,16 @@
+// Coral uses a - b. Teal uses b - a.
+scene "Two hills" size 800 x 480
+  background #ffe3c2 {
+  circle(x: 640, y: 110, radius: 54,
+    fill: #ffb52e);
+  repeat i in 0..40 {
+    let a = 240 + sin(i / 6) * 90;
+    let b = 200;
+    rect(x: i * 20, y: 260 - (a - b),
+      width: 16, height: 480,
+      fill: #ef5b4c);
+    rect(x: i * 20, y: 380 - (b - a),
+      width: 16, height: 480,
+      fill: #12756f);
+  }
+}

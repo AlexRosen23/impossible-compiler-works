@@ -251,7 +251,8 @@ source -> tokens -> AST -> typed AST -> register IR -> optimized IR -> verified 
 
 - **One shell** *(live)*: the same top bar in both wings with the name, the tagline, links between wings and the "Formerly Paper Tiger Compiler Works and The Impossible Witness" line. `web/shell/ShellBar.tsx`
 - **One `/health`** *(live)*: names the app, its former names, and the status of each wing.
-- **Static browser demo** *(live on GitHub Pages: https://alexrosen23.github.io/impossible-compiler-works/)*: the Compiler wing runs offline in the page; the Witness wing's checker runs in a Web Worker with an in-browser adapter and in-memory store. Nothing is sent anywhere. The TLC cross-check, project save/history/fork, the Proof Cabinet and the pass-order panel say they need the full app. Built with `npm run build:demo` and published to the `gh-pages` branch by hand (README, "Try it in the browser"). `web/src/demo`, PR #6
+- **Public site** *(live at https://compiler-works.alextrosen.dev)*: a front page that runs the real compiler on a program you edit, lets you add honest passes or a crooked one, checks every pass order, and finds a lost update between two workers; plus both wings, About, privacy and terms. `hosted/`
+- **Static browser demo** *(in the public site; older copy at https://alexrosen23.github.io/impossible-compiler-works/)*: the Compiler wing runs offline in the page; the Witness wing's checker runs in a Web Worker with an in-browser adapter and in-memory store. Nothing is sent anywhere. The TLC cross-check, project save/history/fork, the Proof Cabinet and the pass-order panel say they need the full app. Built with `npm run build:demo` and published to the `gh-pages` branch by hand (README, "Try it in the browser"). `web/src/demo`, PR #6
 
 ## 5. Integrations
 
@@ -312,6 +313,7 @@ Test cases were counted on 2026-12-26 by collecting them without running them (i
 
 | Date | PR | Change |
 | --- | --- | --- |
+| 2026-12-27 | site | own site at compiler-works.alextrosen.dev (`hosted/`, `npm run site:check` and `site:deploy`) |
 | 2026-12-21 | #14 | `scripts/start.sh` rebuilds the UI when its sources are newer than the build |
 | 2026-12-02 | #13 | npm advisories patched |
 | 2026-11-19 | #9 to #12 | low-level fixes, tests for untested modules, clearer README |

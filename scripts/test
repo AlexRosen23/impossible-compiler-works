@@ -9,10 +9,12 @@ cd "$(dirname "$0")/.."
 npx tsc -p tsconfig.json
 npx tsc -p web/tsconfig.json
 npx tsc -p wings/compiler/tsconfig.json
+npx tsc -p hosted/tsconfig.json
 (cd wings/compiler && npx eslint .)
 node --test --test-reporter=spec tests/*.test.ts
 (cd wings/compiler && NODE_NO_WARNINGS=1 npx vitest run)
 node --test --test-reporter=spec bridge/tests/*.test.ts
+node --test --test-reporter=spec hosted/tests/*.test.ts
 ./scripts/reproduce
 if [[ " $* " == *" --fuzz "* ]]; then NODE_NO_WARNINGS=1 node wings/compiler/scripts/fuzz.ts 2000; fi
 if [[ " $* " == *" --tlc "* ]]; then node scripts/corpus.ts --tlc; fi

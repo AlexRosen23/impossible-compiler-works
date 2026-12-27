@@ -56,6 +56,8 @@ export interface DomainViolation {
 export interface EvalFailure {
   state: number;
   action: number | null; // null: while evaluating a property / terminal predicate
+  part: 'invariant' | 'guard' | 'effect' | 'terminal';
+  invariant?: number; // index, for part 'invariant'
   where: string;
   message: string;
 }
@@ -78,8 +80,8 @@ export interface Exploration {
   outEnd: number[];
   /** For each invariant: ids of reachable violating states (BFS order, capped list). */
   invariantViolations: number[][];
-  deadlocks: number[]; // expanded, no successors, not terminal
-  terminals: number[]; // expanded, no successors, terminal predicate holds
+  deadlocks: number[]; // expanded, no enabled action, not terminal
+  terminals: number[]; // expanded, no enabled action, terminal predicate holds
   domainViolations: DomainViolation[];
   evalFailures: EvalFailure[];
   maxDepthSeen: number;
@@ -147,7 +149,7 @@ export function explore(model: CompiledModel, opts: ExploreOptions = {}): Explor
         ok = invs[k](vec);
       } catch (e) {
         if (!(e instanceof EvalError)) throw e;
-        ex.evalFailures.push({ state: id, action: null, where: `invariant ${model.invariants[k].name}`, message: e.message });
+        ex.evalFailures.push({ state: id, action: null, part: 'invariant', invariant: k, where: `invariant ${model.invariants[k].name}`, message: e.message });
         ok = 1;
       }
       if (!ok && ex.invariantViolations[k].length < maxRec) ex.invariantViolations[k].push(id);
@@ -189,6 +191,9 @@ export function explore(model: CompiledModel, opts: ExploreOptions = {}): Explor
     }
     const start = ex.edgeFrom.length;
     let overflow = false;
+    // stuck = no action is enabled. A step that leaves the domain (or whose effect cannot be evaluated) adds no edge
+    // but is enabled; after a guard that cannot be evaluated it is unknown, and evalFailures reports it.
+    let stuck = true;
     for (let a = 0; a < model.actions.length; a++) {
       const g = guards[a];
       let enabled: number;
@@ -196,10 +201,12 @@ export function explore(model: CompiledModel, opts: ExploreOptions = {}): Explor
         enabled = g ? g(s) : 1;
       } catch (e) {
         if (!(e instanceof EvalError)) throw e;
-        ex.evalFailures.push({ state: id, action: a, where: `guard of ${model.actions[a].label}`, message: e.message });
+        ex.evalFailures.push({ state: id, action: a, part: 'guard', where: `guard of ${model.actions[a].label}`, message: e.message });
+        stuck = false;
         continue;
       }
       if (!enabled) continue;
+      stuck = false;
       next.set(s);
       let bad: { v: number; x: number } | null = null;
       try {
@@ -212,7 +219,7 @@ export function explore(model: CompiledModel, opts: ExploreOptions = {}): Explor
         }
       } catch (e) {
         if (!(e instanceof EvalError)) throw e;
-        ex.evalFailures.push({ state: id, action: a, where: `effect of ${model.actions[a].label}`, message: e.message });
+        ex.evalFailures.push({ state: id, action: a, part: 'effect', where: `effect of ${model.actions[a].label}`, message: e.message });
         continue;
       }
       ex.generated++;
@@ -240,15 +247,16 @@ export function explore(model: CompiledModel, opts: ExploreOptions = {}): Explor
     ex.outStart[id] = start;
     ex.outEnd[id] = ex.edgeFrom.length;
     expandedFlags[id] = 1;
-    if (ex.outEnd[id] === start) {
-      let term = 0;
+    if (stuck) {
+      let term: number | null = 0;
       try {
         term = terminal ? terminal(s) : 0;
       } catch (e) {
         if (!(e instanceof EvalError)) throw e;
-        ex.evalFailures.push({ state: id, action: null, where: 'terminal predicate', message: e.message });
+        ex.evalFailures.push({ state: id, action: null, part: 'terminal', where: 'terminal predicate', message: e.message });
+        term = null;
       }
-      (term ? ex.terminals : ex.deadlocks).push(id);
+      if (term !== null) (term ? ex.terminals : ex.deadlocks).push(id);
     }
     head++;
   }

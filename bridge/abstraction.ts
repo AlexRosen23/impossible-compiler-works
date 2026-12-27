@@ -1,0 +1,100 @@
+// Steps 1 to 4 of the pass-order check (see pass-orders.ts), with no file access, so the same code runs in Node and in a
+// browser worker (hosted/).
+import {
+  COMPILER_VERSION, DEFAULT_LIMITS, codegen, compile, encodeModule, interpret, optimize, runVM, sceneHash, serialize,
+  sha256, canonicalJson as ptCanonicalJson, verifyBytecode,
+  type FixtureTable, type IRModule, type PassName,
+} from '../wings/compiler/core/index.ts';
+
+export const BRIDGE_VERSION = '0.1.0';
+/** Distinct IR modules explored per seed before the abstraction is declared INCOMPLETE. */
+export const MAX_PROGRAMS = 48;
+
+export const SAFE_ALPHABET: PassName[] = ['constfold', 'cse', 'dce'];
+/** Negative control: the deliberately wrong pass shipped with the Compiler wing's fault lab. */
+export const MUTANT_ALPHABET: PassName[] = ['constfold', 'cse', 'dce', 'BAD_cse_commute_all'];
+
+export interface ProgramState { id: number; irHash: string; label: 'agree' | 'diverge' | 'vm-fault' | 'invalid'; vmSceneHash: string | null; bytecodeHash: string | null; via: string }
+export interface Abstraction {
+  seed: string; sourceHash: string; alphabet: PassName[]; compilerVersion: string; referenceSceneHash: string;
+  complete: boolean; states: ProgramState[]; edges: Record<string, number[]>; // pass -> successor id for each state id
+}
+
+const slugOf = (s: string) => s.replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '').toLowerCase();
+
+/** Steps 1–3: the finite abstraction, built only from real compiler runs. */
+export function abstractPassOrders(seed: string, source: string, alphabet: PassName[], fixtures: FixtureTable): Abstraction {
+  const limits = DEFAULT_LIMITS;
+  const c = compile(source, { passes: [], fixtures, limits });
+  if (!c.ok || !c.ir || !c.program || !c.check) throw new Error(`seed ${seed} does not compile: ${c.diagnostics.map((d) => d.message).join('; ')}`);
+  const ref = interpret(c.program, c.check, c.data, limits);
+  if (ref.fault) throw new Error(`seed ${seed}: the reference interpreter faults (${ref.fault.code}); pick a seed that runs cleanly`);
+  const referenceSceneHash = sceneHash(ref.scene);
+
+  const states: ProgramState[] = [];
+  const modules: (IRModule | null)[] = [];
+  const index = new Map<string, number>();
+  const edges: Record<string, number[]> = Object.fromEntries(alphabet.map((p) => [p, [] as number[]]));
+  let complete = true;
+
+  const label = (m: IRModule): Pick<ProgramState, 'label' | 'vmSceneHash' | 'bytecodeHash'> => {
+    const bc = codegen(m);
+    if (verifyBytecode(bc, limits).length) return { label: 'invalid', vmSceneHash: null, bytecodeHash: null };
+    const ser = serialize(bc);
+    const vm = runVM(ser, c.data, limits);
+    if (vm.fault) return { label: 'vm-fault', vmSceneHash: null, bytecodeHash: ser.hash };
+    const h = sceneHash(vm.scene);
+    return { label: h === referenceSceneHash ? 'agree' : 'diverge', vmSceneHash: h, bytecodeHash: ser.hash };
+  };
+  const intern = (m: IRModule | null, via: string): number => {
+    const key = m ? sha256(ptCanonicalJson(encodeModule(m))) : 'invalid-ir';
+    const seen = index.get(key);
+    if (seen !== undefined) return seen;
+    if (states.length >= MAX_PROGRAMS) { complete = false; return -1; }
+    const id = states.length;
+    index.set(key, id);
+    modules.push(m);
+    states.push({ id, irHash: key, via, ...(m ? label(m) : { label: 'invalid', vmSceneHash: null, bytecodeHash: null }) });
+    return id;
+  };
+
+  intern(c.ir, 'unoptimized');
+  for (let i = 0; i < states.length; i++) {
+    const m = modules[i];
+    for (const p of alphabet) {
+      let next: IRModule | null = null;
+      if (m) { try { next = optimize(m, [p], limits.maxStringLength).module; } catch { next = null; } } // IR verifier rejected
+      const j = m ? intern(next, `${states[i].via} → ${p}`) : i; // the invalid sink stays put
+      edges[p][i] = j < 0 ? i : j; // over the cap: no new state (the result is marked INCOMPLETE)
+    }
+  }
+  return { seed, sourceHash: c.sourceHash, alphabet, compilerVersion: COMPILER_VERSION, referenceSceneHash, complete, states, edges };
+}
+
+/** Step 4: the abstraction as a WML model. Deterministic: same abstraction, same bytes. */
+export function toWml(a: Abstraction): string {
+  const n = a.states.length;
+  // A balanced decision tree over prog (depth ~2·log2 n), so even a capped abstraction stays far inside the WML
+  // parser's expression-nesting limit (64).
+  const table = (f: (i: number) => string, lo = 0, hi = n): string => {
+    if (hi - lo <= 1) return f(lo);
+    const mid = (lo + hi) >> 1;
+    return `if prog < ${mid} then (${table(f, lo, mid)}) else (${table(f, mid, hi)})`;
+  };
+  const ok = (i: number) => (a.states[i].label === 'agree' ? 'true' : 'false');
+  const lines = [
+    `model pass_orders_${slugOf(a.seed)}_${a.alphabet.length === SAFE_ALPHABET.length ? 'safe' : 'mutant'} "Optimizer pass orders: ${a.seed} (${a.alphabet.join(', ')})"`,
+    `description "Generated by bridge/pass-orders.ts ${BRIDGE_VERSION} from FOLIO seed ${a.seed} (source sha256 ${a.sourceHash.slice(0, 16)}, compiler ${a.compilerVersion}). Each value of prog is one distinct IR module reachable by applying the passes in any order, any number of times; agree records whether the real VM's scene hash for that module equals the reference interpreter's (${a.referenceSceneHash.slice(0, 16)}). ${a.complete ? 'All reachable modules are included.' : `CAPPED at ${MAX_PROGRAMS} modules: the abstraction is INCOMPLETE.`}"`,
+    '',
+    `var prog : 0..${Math.max(n - 1, 0)} = 0`,
+    'var agree : bool = true',
+    '',
+    'process Optimizer {',
+  ];
+  for (const p of a.alphabet) {
+    const succ = a.edges[p];
+    lines.push(`  action ${p} {`, `    prog := ${table((i) => String(succ[i]))}`, `    agree := ${table((i) => ok(succ[i]))}`, '  }');
+  }
+  lines.push('}', '', 'invariant OptimizedMatchesReference: agree', '');
+  return lines.join('\n');
+}

@@ -56,36 +56,26 @@ npm run folio -- wings/compiler/examples/03-orrery.folio                        
 npm run pass-check -- fault-lab-commute --mutant                                   # the cross-feature
 ```
 
-## Try it in the browser (static demo)
+## Try it in the browser
 
-A static build of both wings is on GitHub Pages: <https://alexrosen23.github.io/impossible-compiler-works/>
-(Witness wing) and <https://alexrosen23.github.io/impossible-compiler-works/compiler/> (Compiler wing). It needs no
-server: the Witness wing's checker runs in a Web Worker on the built-in models, and the Compiler wing runs offline
-in the page. Nothing is sent anywhere. The TLC cross-check, saved projects and history, the Proof Cabinet and the
-pass-order panel say they need the full app.
+<https://compiler-works.alextrosen.dev> has a front page where you change a program, break the compiler on purpose and
+find a lost update, plus both wings: [the compiler](https://compiler-works.alextrosen.dev/compiler/) and
+[the checker](https://compiler-works.alextrosen.dev/witness/). It is static files with no server: the front page
+compiles your program in a Web Worker, the Witness wing's checker runs in another on the built-in models, and the
+Compiler wing runs offline in the page. Nothing is sent anywhere. The TLC cross-check, saved projects and history, the
+Proof Cabinet and the pass-order panel say they need the full app.
 
-Build it (from a clean `main` checkout):
+The front page is in `hosted/`. One build makes all of it:
 
 ```bash
 npm ci
-npm run build:demo   # = VITE_DEMO=1 vite build --config web/vite.config.ts --base /impossible-compiler-works/
-                     # writes web/dist/ (git-ignored); every asset path starts with /impossible-compiler-works/
+npm run test:site    # the front page's compiler search and race checker
+npm run site:check   # builds dist/site, checks it, and does a dry run of the deploy
+npm run site:deploy  # owner step: Cloudflare Workers static assets, no server code
 ```
 
-Publish it. GitHub Pages serves the `gh-pages` branch (root folder, "deploy from a branch"), which holds only the
-built files. No GitHub Actions workflow is involved. Publishing is an owner step:
-
-```bash
-MAIN=$PWD                                         # your main checkout, after npm run build:demo
-git fetch origin
-git worktree add -B gh-pages ../icw-gh-pages origin/gh-pages
-cd ../icw-gh-pages
-git rm -rq . && cp -R "$MAIN/web/dist/." . && touch .nojekyll
-git add -A && git commit -m "deploy: static demo from main $(git -C "$MAIN" rev-parse --short HEAD)"
-git push origin gh-pages                          # owner step
-```
-
-Pages republishes within a minute or two. Check both URLs above and the browser console.
+An older copy of the two wings is at <https://alexrosen23.github.io/impossible-compiler-works/> (`gh-pages` branch,
+built with `npm run build:demo`).
 
 ## What is verified, and how
 

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Impossible Compiler Works: a compiler you can watch and try to break</title>
+<meta name="description" content="Write a tiny drawing program, watch a real compiler build it in your browser, then let a model checker hunt for the order of steps that breaks it.">
+<link rel="canonical" href="__ORIGIN__/">
+<meta property="og:url" content="__ORIGIN__/">
+<meta property="og:title" content="The Impossible Compiler Works">
+<meta property="og:description" content="Watch a real compiler build your program in the browser, then try to break it.">
+<!--SHARE-->
+<link rel="stylesheet" href="../static-src/site.css">
+</head>
+<body>
+<!--HEADER-->
+<main id="main">
+  <section class="hero wide">
+    <div>
+      <h1>A compiler you can watch, and try to break</h1>
+      <p>Write a tiny drawing program. See each machine turn it into something a computer can run. Then slip in a crooked machine and let the checker catch it.</p>
+      <div class="go"><a class="button" href="#floor">Start the works</a><a href="#kit">Build your own</a></div>
+    </div>
+    <!--WORKS-->
+  </section>
+
+  <section class="floor" id="floor">
+    <div class="wide">
+      <h2>The factory floor</h2>
+      <p>This is a real compiler, running in this page. Change a number or a colour in the program and the picture is built again.</p>
+      <div class="bench">
+        <div class="program">
+          <label for="source">Your program</label>
+          <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="trouble"><!--PROGRAM--></textarea>
+          <p class="trouble" id="trouble" role="status"></p>
+        </div>
+        <div class="pictures" id="pictures">
+          <figure><figcaption id="made-caption">What the works made</figcaption><canvas id="made" width="800" height="480" role="img" aria-labelledby="made-caption"></canvas></figure>
+          <figure id="right" hidden><figcaption id="expected-caption">What you asked for</figcaption><canvas id="expected" width="800" height="480" role="img" aria-labelledby="expected-caption"></canvas></figure>
+        </div>
+      </div>
+      <ol class="stations" id="stations" aria-label="What each stage made"></ol>
+
+      <div class="passes">
+        <div>
+          <h3>Add machines that make it faster</h3>
+          <p>Each one rewrites the program so it does less work. The picture must never change. Three of these are honest. One is not.</p>
+          <div class="line" id="line" aria-live="polite"></div>
+          <p class="verdict" id="verdict" role="status"></p>
+          <div class="go">
+            <button class="button butter" id="search" type="button">Check every order</button>
+            <button class="plain" id="clear" type="button">Clear the line</button>
+          </div>
+        </div>
+        <div class="machines" id="machines">
+          <button class="machine" type="button" data-pass="constfold"><b>Early sums</b>Works out sums that never change.</button>
+          <button class="machine" type="button" data-pass="cse"><b>Reuse</b>Keeps an answer instead of working it out twice.</button>
+          <button class="machine" type="button" data-pass="dce"><b>Clear-out</b>Drops work nobody uses.</button>
+          <button class="machine crooked" type="button" data-pass="BAD_cse_commute_all"><b>The crooked one</b>Thinks a &minus; b is the same as b &minus; a.</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="race">
+    <div class="wide">
+      <h2>You decide who goes next</h2>
+      <p>Two workers each add one to the same counter, so it should end at 2. Each reads the number first and writes it back later. Can you find an order that loses one?</p>
+      <div class="threads">
+        <div class="thread"><h3>Worker A</h3><p id="a-says"></p><button class="button" id="a" type="button">Let A go</button></div>
+        <div class="counter"><span>Counter</span><output id="counter" for="a b">0</output></div>
+        <div class="thread"><h3>Worker B</h3><p id="b-says"></p><button class="button" id="b" type="button">Let B go</button></div>
+      </div>
+      <ol class="steps" id="steps" aria-label="Steps so far"></ol>
+      <p class="verdict" id="outcome" role="status"></p>
+      <div class="go">
+        <button class="button" id="find" type="button">Let the checker look</button>
+        <button class="plain" id="again" type="button">Start again</button>
+        <label class="whole"><input type="checkbox" id="whole"> Read and write in one go</label>
+      </div>
+    </div>
+  </section>
+
+  <section class="rooms wide">
+    <h2>Go inside</h2>
+    <div class="pair">
+      <a class="room" href="/compiler/"><img src="../static-src/compiler.jpg" width="1200" height="750" alt="" loading="lazy"><div><h3>The compiler</h3><p>Thirteen example programs. Step through the words, the types, the rewrites and every instruction as it runs.</p></div></a>
+      <a class="room" href="/witness/"><img src="../static-src/witness.jpg" width="1200" height="750" alt="" loading="lazy"><div><h3>The checker</h3><p>Thirty-five models of things that go wrong when two jobs happen at once. Find the shortest way each one breaks.</p></div></a>
+    </div>
+  </section>
+
+  <section class="kit" id="kit">
+    <div class="wide">
+      <div>
+        <h2>Now build one yourself</h2>
+        <p>The lab kit takes you through this compiler and its checker in eight steps. Each step has a starter project and tests that fail until your code is right. The full solution is included.</p>
+        <p>You write about 650 lines of TypeScript in 11 to 14 hours.</p>
+        <div class="go"><a class="button butter" href="https://payhip.com/b/eOpNK">Buy the lab kit, $39</a><a href="https://compiler-labkit.alextrosen.dev/">See what is in it</a></div>
+        <p class="price">One payment, for one developer. Needs Node.js 24. Sold on Payhip.</p>
+      </div>
+      <ol><li>Read the characters</li><li>Parse the sums</li><li>Check the types</li><li>Break it into blocks</li><li>Emit and run the instructions</li><li>Make it faster</li><li>Search every state</li><li>Check every order</li></ol>
+    </div>
+  </section>
+</main>
+<!--FOOTER-->
+<script type="module" src="../client/home.ts"></script>
+</body>
+</html>

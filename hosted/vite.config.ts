@@ -12,7 +12,7 @@ const MARK = '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#ffd08a" d
 
 const PARTS: Record<string, () => string> = {
   HEADER: () => `<a class="skip" href="#main">Skip to the page</a>\n<header class="bar wide"><a class="brand" href="/">${MARK}The Impossible Compiler Works</a><nav aria-label="Pages"><a href="/compiler/">Compiler</a><a href="/witness/">Checker</a><a href="/#kit">Lab kit</a><a href="/about/">About</a></nav></header>`,
-  FOOTER: () => '<footer><div class="wide">© 2026 Alex T. Rosen · <a href="/about/">About, privacy and terms</a> · <a href="https://alextrosen.dev/services/">Services for small businesses</a></div></footer>',
+  FOOTER: () => '<footer><div class="wide">© 2026 Alex T. Rosen · <a href="/pricing/">Pricing</a> · <a href="/about/">About, privacy and terms</a> · <a href="https://alextrosen.dev/services/">Services for small businesses</a></div></footer>',
   SHARE: () => `<meta property="og:type" content="website">
 <meta property="og:image" content="${ORIGIN}/share.jpg">
 <meta property="og:image:width" content="1200">
@@ -58,6 +58,6 @@ export default defineConfig({
   worker: { format: 'es' },
   build: {
     outDir: join(HERE, '../dist/site'), emptyOutDir: true, assetsInlineLimit: 0, modulePreload: false, target: 'es2022', chunkSizeWarningLimit: 1200,
-    rollupOptions: { input: ['index.html', 'about/index.html', 'compiler/index.html', 'witness/index.html', '404.html'].map((p) => join(HERE, 'pages', p)) },
+    rollupOptions: { input: ['index.html', 'about/index.html', 'compiler/index.html', 'witness/index.html', 'pricing/index.html', '404.html'].map((p) => join(HERE, 'pages', p)) },
   },
 });

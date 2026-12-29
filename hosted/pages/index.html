@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Impossible Compiler Works: a compiler you can watch and try to break</title>
-<meta name="description" content="Write a tiny drawing program, watch a real compiler build it in your browser, then let a model checker hunt for the order of steps that breaks it.">
+<title>Online compiler visualizer and model checker · The Impossible Compiler Works</title>
+<meta name="description" content="Watch a compiler turn a small program into a picture, one stage at a time, then find race conditions and bad pass orders with a model checker. Free, in your browser.">
 <link rel="canonical" href="__ORIGIN__/">
 <meta property="og:url" content="__ORIGIN__/">
-<meta property="og:title" content="The Impossible Compiler Works">
-<meta property="og:description" content="Watch a real compiler build your program in the browser, then try to break it.">
+<meta property="og:title" content="Online compiler visualizer and model checker · The Impossible Compiler Works">
+<meta property="og:description" content="Watch a compiler turn a small program into a picture, one stage at a time, then find race conditions and bad pass orders with a model checker. Free, in your browser.">
 <!--SHARE-->
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"The Impossible Compiler Works","url":"__ORIGIN__/","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","author":{"@type":"Person","name":"Alex T. Rosen","url":"https://alextrosen.dev/"}}</script>
 <link rel="stylesheet" href="../static-src/site.css">
 </head>
 <body>
@@ -95,11 +96,19 @@
         <h2>Now build one yourself</h2>
         <p>The lab kit takes you through this compiler and its checker in eight steps. Each step has a starter project and tests that fail until your code is right. The full solution is included.</p>
         <p>You write about 650 lines of TypeScript in 11 to 14 hours.</p>
-        <div class="go"><a class="button butter" href="https://payhip.com/b/eOpNK">Buy the lab kit, $39</a><a href="https://compiler-labkit.alextrosen.dev/">See what is in it</a></div>
+        <div class="go"><a class="button butter" href="https://payhip.com/b/eOpNK">Buy the lab kit, $39</a><a href="/pricing/">Price and what is free</a><a href="https://compiler-labkit.alextrosen.dev/">See what is in it</a></div>
         <p class="price">One payment, for one developer. Needs Node.js 24. Sold on Payhip.</p>
       </div>
       <ol><li>Read the characters</li><li>Parse the sums</li><li>Check the types</li><li>Break it into blocks</li><li>Emit and run the instructions</li><li>Make it faster</li><li>Search every state</li><li>Check every order</li></ol>
     </div>
+  </section>
+
+  <section class="text wide">
+    <h2>What this is, and how it works</h2>
+    <p>This is a free compiler visualizer and a small model checker that run in your browser. There is nothing to install and nothing you write is uploaded.</p>
+    <p>The program on the factory floor is written in FOLIO, a small drawing language. It is read into words, type-checked, lowered into blocks, optionally rewritten by the passes you pick, turned into instructions and run on a virtual machine. A separate interpreter draws the same program, and the page compares the two pictures. If a pass changes the picture, the pass is wrong.</p>
+    <p>&ldquo;Check every order&rdquo; turns the orders of those passes into a model and searches it for the shortest one that changes your picture, within fixed limits. The two-worker counter uses the same checker on a race condition: it visits every order the two can take and shows one that loses an update.</p>
+    <p>Go further in <a href="/compiler/">the compiler workbench</a> or <a href="/witness/">the checker workbench</a>, read <a href="/about/">what this does and does not prove</a>, or <a href="/pricing/">see the lab kit price</a>.</p>
   </section>
 </main>
 <!--FOOTER-->

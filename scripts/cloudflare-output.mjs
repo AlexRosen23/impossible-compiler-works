@@ -17,7 +17,7 @@ const WORKER = {
 
 const files = (await readdir(DIST, { recursive: true, withFileTypes: true })).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name));
 const problems = [];
-for (const need of ['index.html', 'about/index.html', 'compiler/index.html', 'witness/index.html', '404.html', '_headers', 'robots.txt', 'share.jpg', 'licenses.txt'])
+for (const need of ['index.html', 'about/index.html', 'compiler/index.html', 'witness/index.html', 'pricing/index.html', '404.html', '_headers', 'robots.txt', 'share.jpg', 'licenses.txt'])
   if (!files.includes(join(DIST, need))) problems.push(`missing ${need}`);
 for (const f of files) {
   const text = await readFile(f, 'latin1');
